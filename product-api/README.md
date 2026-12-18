@@ -124,3 +124,52 @@ product-api/
 ## Author
 
 Faseeh Ali Khan
+
+## Authentication aur Security (Chapter 6)
+
+JWT par mabni authentication aur role-based access control (RBAC).
+
+### Features
+- Register aur login (bcrypt se hashed passwords, salt rounds: 10)
+- JWT token (expiry `.env` se, default 1 ghanta)
+- `protect` middleware: token verify karta hai
+- `authorize` middleware: role check karta hai (admin, user)
+- Rate limiting: login par 15 minute me 5 koshishein
+- `helmet` security headers, input sanitization, 10kb body limit
+- Register me role hamesha `user` (mass assignment se bachao)
+
+### Auth Endpoints
+| Method | URL | Access | Kaam |
+|---|---|---|---|
+| POST | /api/auth/register | Public | Naya user |
+| POST | /api/auth/login | Public | Token milta hai |
+| GET | /api/auth/me | Login zaroori | Apni info |
+
+### Product Endpoints
+| Method | URL | Access |
+|---|---|---|
+| GET | /api/products, /api/products/:id | Public |
+| POST | /api/products | Admin |
+| PUT | /api/products/:id | Admin |
+| DELETE | /api/products/:id | Admin |
+
+### Token kaise bhejein
+```
+Authorization: Bearer <token>
+```
+
+### Status codes
+- 401: token nahi, ghalat ya expire
+- 403: login hai lekin role ko ijazat nahi
+- 429: bohat zyada koshishein
+
+### Setup
+1. `npm install`
+2. `.env.example` ko `.env` naam se copy karo aur values bharo
+   (`JWT_SECRET` ke liye: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
+3. Admin banane ke liye: `node createAdmin.js "Naam" email password`
+4. `npm run dev`
+
+### Security notes
+- Token abhi frontend me localStorage me hai (seekhne ke liye). Asli production me httpOnly cookie behtar hai, kyunke localStorage XSS se chori ho sakta hai.
+- Frontend ke guards sirf aasani ke liye hain. Asli hifazat backend ke middleware karte hain.
